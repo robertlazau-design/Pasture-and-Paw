@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Calendar as CalendarIcon, Clock, ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Mail, MapPin, Instagram, Leaf, Moon, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock, ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Mail, MapPin, Instagram, Leaf, Moon, Sparkles, Sun, Loader2, AlertCircle } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { sendBookingEmail, TARGET_EMAIL } from '../services/emailService';
+import { DAY_CARE, usd } from '../content/pricing';
 
 const btnPrimary = "inline-flex items-center justify-center px-8 py-4 text-base font-bold rounded-2xl border-2 border-teal-900 bg-sage text-teal-900 shadow-[4px_4px_0px_0px_#0B3B3C] hover:shadow-[2px_2px_0px_0px_#0B3B3C] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed";
 
-type ServiceType = 'farm' | 'training' | 'boarding' | 'wellness' | 'general' | null;
+type ServiceType = 'farm' | 'training' | 'boarding' | 'daycare' | 'wellness' | 'general' | null;
 
 // Training consultations are paused (Mak, Nov 2026), so training isn't in this list. The
 // Training page's buttons open /contact?service=training, which skips the calendar and goes
@@ -17,6 +18,12 @@ const serviceOptions = [
     icon: Moon,
     title: 'Farm Boarding',
     description: 'Schedule an overnight, extended, or recurring farm boarding stay for your dog.',
+  },
+  {
+    type: 'daycare' as ServiceType,
+    icon: Sun,
+    title: 'Dog Day Care',
+    description: `A day on the farm for your dog, ${usd(DAY_CARE)} a day per dog. Tell us which days you need.`,
   },
   {
     type: 'farm' as ServiceType,
@@ -53,7 +60,7 @@ export default function ContactPage() {
   const [pickUp, setPickUp] = useState<Date | null>(null);
   const isBoarding = serviceType === 'boarding';
   // A message, not a booking: no calendar step.
-  const isMessage = serviceType === 'general' || serviceType === 'training';
+  const isMessage = serviceType === 'general' || serviceType === 'training' || serviceType === 'daycare';
   const [bookingStep, setBookingStep] = useState<'service' | 'calendar' | 'form' | 'success'>('service');
   const cardRef = useRef<HTMLDivElement>(null);
   const isFirstStep = useRef(true);
@@ -85,8 +92,8 @@ export default function ContactPage() {
   useEffect(() => {
     window.scrollTo(0, 0);
     const serviceParam = searchParams.get('service');
-    if (serviceParam === 'training') {
-      setServiceType('training');
+    if (serviceParam === 'training' || serviceParam === 'daycare') {
+      setServiceType(serviceParam);
       setBookingStep('form');
     } else if (serviceParam === 'farm' || serviceParam === 'boarding' || serviceParam === 'wellness') {
       setServiceType(serviceParam as ServiceType);
@@ -194,7 +201,7 @@ export default function ContactPage() {
     setSelectedTime(null);
     setDropOff(null);
     setPickUp(null);
-    if (type === 'general') {
+    if (type === 'general' || type === 'daycare') {
       setBookingStep('form');
     } else {
       setBookingStep('calendar');
@@ -583,7 +590,7 @@ export default function ContactPage() {
                           </div>
                         )}
 
-                        {(serviceType === 'training' || serviceType === 'boarding') && (
+                        {(serviceType === 'training' || serviceType === 'boarding' || serviceType === 'daycare') && (
                           <div>
                             <label className="block font-bold text-teal-900 mb-2 text-sm">Dog's Name & Breed</label>
                             <input
@@ -602,6 +609,8 @@ export default function ContactPage() {
                         <label className="block font-bold text-teal-900 mb-2 text-sm">
                           {serviceType === 'training'
                             ? 'What are your primary goals or concerns?'
+                            : serviceType === 'daycare'
+                            ? 'Which days do you need, and what should we know about your dog?'
                             : serviceType === 'boarding'
                             ? 'Tell us about your dog and any special needs'
                             : serviceType === 'wellness'

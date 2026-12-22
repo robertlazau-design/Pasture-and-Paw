@@ -1,4 +1,5 @@
 import { BOARDING_FAQS, SERVICE_AREAS, TRAINING_FAQS } from './content/local';
+import { BOARD_AND_TRAIN, DAY_CARE, KENNEL, SUITES, usd } from './content/pricing';
 
 // Per-page search metadata. Used by the app when navigating and by
 // scripts/prerender.mjs when it writes a static HTML file for each page.
@@ -53,7 +54,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   },
   '/dog-boarding': {
     title: 'Dog Boarding in Enumclaw, WA | Farm Boarding | Pasture & Paw',
-    description: 'Farm dog boarding in Enumclaw, WA: experienced trainers, daily time on open pasture and a small, calm guest count. Overnight, extended and weekly stays.',
+    description: `Farm dog boarding in Enumclaw, WA from ${usd(KENNEL.price)} a night, and day care at ${usd(DAY_CARE)} a day. Experienced trainers, open pasture and a small, calm guest count.`,
     crumbs: [['Dog Boarding', '/dog-boarding']],
   },
   '/contact': {
@@ -91,6 +92,15 @@ const AREA_SERVED = [
   ...SERVICE_AREAS.map((name) => ({ '@type': 'City', name: `${name}, WA` })),
   { '@type': 'AdministrativeArea', name: 'King County, Washington' },
 ];
+
+// A price per night, day or program, for the Service entries below.
+const offer = (name: string, price: number, unitText: string) => ({
+  '@type': 'Offer',
+  name,
+  price,
+  priceCurrency: 'USD',
+  priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: 'USD', unitText },
+});
 
 // Page-specific structured data; the LocalBusiness block in index.html covers the whole site.
 export const pageJsonLd = (path: string): object[] => {
@@ -132,6 +142,7 @@ export const pageJsonLd = (path: string): object[] => {
         url: canonicalUrl('/training'),
         provider: { '@id': BUSINESS_ID },
         areaServed: AREA_SERVED,
+        offers: [offer('One-week board and train', BOARD_AND_TRAIN, 'one-week program')],
       },
       faqPage(TRAINING_FAQS),
     );
@@ -148,6 +159,18 @@ export const pageJsonLd = (path: string): object[] => {
         url: canonicalUrl('/dog-boarding'),
         provider: { '@id': BUSINESS_ID },
         areaServed: AREA_SERVED,
+        offers: [KENNEL, ...SUITES].map((room) => offer(room.name, room.price, 'night')),
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: 'Dog Day Care',
+        serviceType: 'Dog day care',
+        description: 'Dog day care on a working farm in Enumclaw, WA.',
+        url: canonicalUrl('/dog-boarding'),
+        provider: { '@id': BUSINESS_ID },
+        areaServed: AREA_SERVED,
+        offers: [offer('Day care, per dog', DAY_CARE, 'day')],
       },
       faqPage(BOARDING_FAQS),
     );

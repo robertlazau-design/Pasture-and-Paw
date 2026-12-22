@@ -5,6 +5,7 @@ import Picture from '../components/Picture';
 import { useEffect } from 'react';
 import AreasServed from '../components/AreasServed';
 import { TRAINING_FAQS } from '../content/local';
+import { BOARD_AND_TRAIN, KENNEL, usd } from '../content/pricing';
 
 const btnPrimary = "inline-flex items-center justify-center px-8 py-4 text-base font-bold rounded-2xl border-2 border-teal-900 bg-sage text-teal-900 shadow-[4px_4px_0px_0px_#0B3B3C] hover:shadow-[2px_2px_0px_0px_#0B3B3C] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-200";
 
@@ -242,6 +243,29 @@ export default function TrainingPage() {
         </div>
       </section>
 
+      {/* Board and train: the price comes from src/content/pricing.ts */}
+      <section id="board-and-train" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-24 scroll-mt-28">
+        <div
+          data-reveal="up"
+          className="bg-teal-900 rounded-[2rem] border-4 border-teal-900 shadow-[8px_8px_0px_0px_#0B3B3C] overflow-hidden grid grid-cols-1 md:grid-cols-[auto_1fr]"
+        >
+          <div className="text-cream p-8 md:p-12 flex flex-col justify-center">
+            <p className="font-display font-bold text-6xl md:text-7xl leading-none">{usd(BOARD_AND_TRAIN)}</p>
+            <p className="text-sage font-bold text-xl mt-3">One-week program</p>
+          </div>
+          <div className="bg-cream p-8 md:p-12">
+            <h2 className="font-display font-bold text-4xl md:text-5xl text-teal-900 mb-4">Board and Train</h2>
+            <p className="text-teal-900/80 text-xl font-medium leading-relaxed mb-8">
+              Your dog stays and trains with us on the farm for one week. The training tools are included, and they go home with you.
+            </p>
+            <Link to="/contact?service=training" className={btnPrimary}>
+              Ask About Training
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* How It Works - Process */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
         <div className="text-center mb-16">
@@ -298,7 +322,7 @@ export default function TrainingPage() {
               Heading out of town? Your dog can stay on the farm, cared for by the same experienced trainers, with daily outdoor time on open pasture.
             </p>
             <p className="text-sage font-bold text-lg mb-8">
-              Overnight stays, extended trips, and recurring weekly schedules.
+              Overnight stays, extended trips, and recurring weekly schedules, from {usd(KENNEL.price)} a night.
             </p>
             <Link to="/dog-boarding" className={btnPrimary}>
               About Farm Boarding

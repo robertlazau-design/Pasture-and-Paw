@@ -131,6 +131,55 @@
   to { visibility: hidden; }
 }
 
+/* Boarding suites, drawn to scale (BoardingPage). --ft is one foot on screen and
+   --w is each suite's width in feet. On wide screens the three suites stand side
+   by side as one floor plan with the text inside each room; on smaller screens
+   each room is a small plan next to its text, all at the same scale. */
+.pp-plan { --ft: 0.7rem; }
+.pp-suite {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem;
+}
+.pp-suite + .pp-suite { border-top: 2px solid var(--color-teal-900); }
+.pp-room {
+  flex: none;
+  width: calc(var(--ft) * var(--w));
+  height: calc(var(--ft) * var(--plan-d));
+  outline: 3px solid var(--color-teal-900);
+  background-image:
+    linear-gradient(to right, rgb(11 59 60 / 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(11 59 60 / 0.16) 1px, transparent 1px);
+  background-size: var(--ft) var(--ft);
+}
+.pp-suite-text { flex: 1; min-width: 0; }
+.pp-suite-text > p { margin-top: 0.5rem; }
+@media (min-width: 40rem) {
+  .pp-plan { --ft: 1rem; }
+  .pp-suite { gap: 2rem; padding: 1.75rem 2rem; }
+}
+@media (min-width: 64rem) {
+  .pp-plan-wrap { container-type: inline-size; }
+  .pp-plan { --ft: calc(100cqw / var(--plan-w)); display: flex; }
+  .pp-suite {
+    position: relative;
+    width: calc(var(--ft) * var(--w));
+    height: calc(var(--ft) * var(--plan-d));
+    padding: 0;
+  }
+  .pp-suite + .pp-suite { border-top: 0; border-left: 4px solid var(--color-teal-900); }
+  .pp-room { position: absolute; inset: 0; width: auto; height: auto; outline: 0; }
+  .pp-suite-text {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.75rem 1.5rem;
+  }
+}
+
 /* Reduce motion and print: everything in its finished state. */
 @media (prefers-reduced-motion: reduce) {
   [data-reveal][data-pp] {
