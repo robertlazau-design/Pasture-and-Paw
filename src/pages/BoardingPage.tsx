@@ -2,9 +2,10 @@ import { motion } from 'motion/react';
 import { ArrowRight, ArrowLeft, Moon, Home, Sun, Shield, Heart, Dog, Plus, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Picture from '../components/Picture';
-import { useEffect } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import AreasServed from '../components/AreasServed';
 import { BOARDING_FAQS } from '../content/local';
+import { DAY_CARE, EXTRA_DOG, KENNEL, LONG_STAY_DAYS, SUITES, SUITE_DEPTH_FT, usd } from '../content/pricing';
 
 const btnPrimary = "inline-flex items-center justify-center px-8 py-4 text-base font-bold rounded-2xl border-2 border-teal-900 bg-sage text-teal-900 shadow-[4px_4px_0px_0px_#0B3B3C] hover:shadow-[2px_2px_0px_0px_#0B3B3C] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-200";
 const btnSecondary = "inline-flex items-center justify-center px-8 py-4 text-base font-bold rounded-2xl border-2 border-teal-900 bg-cream text-teal-900 shadow-[4px_4px_0px_0px_#0B3B3C] hover:shadow-[2px_2px_0px_0px_#0B3B3C] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-200";
@@ -15,6 +16,13 @@ const boardingFeatures = [
   { icon: Shield, title: 'Experienced Trainer Care', description: 'Every boarding dog is watched and handled directly by professional trainers who understand dog behavior, body language, and daily care.' },
   { icon: Heart, title: 'Small Capacity', description: 'We limit our guest count so every dog gets personal attention, quiet rest, and a calm, low-stress stay.' },
 ];
+
+// The three suites side by side, drawn to scale (styles: "pp-plan" in index.css).
+const planVars = {
+  '--plan-w': SUITES.reduce((sum, s) => sum + s.widthFt, 0),
+  '--plan-d': SUITE_DEPTH_FT,
+} as CSSProperties;
+const suiteFill = ['bg-cream', 'bg-sage-light', 'bg-sage'];
 
 export default function BoardingPage() {
   useEffect(() => {
@@ -49,10 +57,15 @@ export default function BoardingPage() {
             <p className="text-lg text-teal-900/70 font-medium mb-8 leading-relaxed">
               Unlike commercial kennel warehouses, dogs staying with us enjoy fresh country air, large outdoor turnouts, and quiet rest.
             </p>
-            <Link to="/contact?service=boarding" className={btnPrimary}>
-              Inquire About Boarding
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Link>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Link to="/contact?service=boarding" className={btnPrimary}>
+                Inquire About Boarding
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Link>
+              <a href="#rates" className={btnSecondary}>
+                See Rates
+              </a>
+            </div>
 
             {/* Holiday notice: remove after the new year */}
             <div className="mt-8 flex items-start gap-4 bg-sage-light rounded-2xl border-2 border-teal-900 p-5 shadow-[4px_4px_0px_0px_#0B3B3C]">
@@ -60,7 +73,7 @@ export default function BoardingPage() {
                 <Calendar className="h-5 w-5 text-cream" />
               </div>
               <p className="text-teal-900 font-medium leading-relaxed">
-                <span className="font-bold">Now booking Thanksgiving and Christmas stays.</span> We keep our guest count small, so holiday dates fill early.{' '}
+                <span className="font-bold">Now booking Christmas stays.</span> We keep our guest count small, so holiday dates fill early.{' '}
                 <Link to="/contact?service=boarding" className="font-bold underline underline-offset-4 decoration-2 hover:text-sage">Request your dates</Link>
               </p>
             </div>
@@ -82,6 +95,87 @@ export default function BoardingPage() {
               />
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Rates: every price comes from src/content/pricing.ts */}
+      <section id="rates" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24 scroll-mt-28">
+        <div className="mb-10 max-w-3xl">
+          <h2 className="font-display text-5xl md:text-6xl font-bold text-teal-900 mb-4">Boarding Rates</h2>
+          <p className="text-xl text-teal-900/80 font-medium leading-relaxed">
+            Prices are per night. The suites are drawn to scale, and each square is one foot.
+          </p>
+        </div>
+
+        <div data-reveal="up" className="bg-teal-900 rounded-[2rem] border-4 border-teal-900 shadow-[8px_8px_0px_0px_#0B3B3C] overflow-hidden">
+          <div className="flex items-center justify-between gap-6 px-5 sm:px-8 py-6 text-cream">
+            <div>
+              <h3 className="font-display font-bold text-2xl md:text-3xl">{KENNEL.name}</h3>
+              <p className="text-cream/80 text-lg font-medium">{KENNEL.size}</p>
+            </div>
+            <p className="shrink-0 text-right font-medium">
+              <span className="font-display font-bold text-4xl md:text-5xl">{usd(KENNEL.price)}</span>{' '}
+              <span className="block sm:inline">a night</span>
+            </p>
+          </div>
+
+          <div className="pp-plan-wrap bg-cream">
+            <ul className="pp-plan" style={planVars}>
+              {SUITES.map((suite, i) => (
+                <li key={suite.name} className="pp-suite" style={{ '--w': suite.widthFt } as CSSProperties}>
+                  <div className={`pp-room ${suiteFill[i]}`} aria-hidden="true" />
+                  <div className="pp-suite-text">
+                    <div>
+                      <h3 className="font-display font-bold text-2xl lg:text-3xl text-teal-900 leading-tight">{suite.name}</h3>
+                      <p className="text-teal-900/80 text-lg font-medium leading-snug mt-1">{suite.size}</p>
+                    </div>
+                    <p className="text-teal-900 font-medium">
+                      <span className="font-display font-bold text-4xl lg:text-6xl">{usd(suite.price)}</span>{' '}
+                      <span className="lg:block">a night</span>
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <dl className="bg-cream grid grid-cols-1 md:grid-cols-2 border-t-4 border-teal-900 divide-y-2 md:divide-y-0 md:divide-x-2 divide-teal-900 text-teal-900">
+            <div className="px-5 sm:px-8 py-6">
+              <dt className="font-display font-bold text-2xl">Bringing more than one?</dt>
+              <dd className="text-lg font-medium text-teal-900/80">Each additional dog in a suite is {usd(EXTRA_DOG)}.</dd>
+            </div>
+            <div className="px-5 sm:px-8 py-6">
+              <dt className="font-display font-bold text-2xl">Staying longer?</dt>
+              <dd className="text-lg font-medium text-teal-900/80">Stays of more than {LONG_STAY_DAYS} days include a bath and blowout.</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div className="mt-10">
+          <Link to="/contact?service=boarding" className={btnPrimary}>
+            Request Your Dates
+            <ArrowRight className="ml-2 h-5 w-5" />
+          </Link>
+        </div>
+
+        {/* Day care */}
+        <div id="day-care" data-reveal="up" className="mt-20 pt-12 border-t-4 border-teal-900 grid grid-cols-1 lg:grid-cols-[auto_1fr_auto] gap-6 lg:gap-12 lg:items-center scroll-mt-28">
+          <p className="text-teal-900 font-medium text-lg">
+            <span className="block font-display font-bold text-7xl md:text-8xl leading-none">{usd(DAY_CARE)}</span>
+            a day per dog
+          </p>
+          <div>
+            <h2 className="font-display font-bold text-4xl text-teal-900 mb-2">Dog Day Care</h2>
+            <p className="text-teal-900/80 text-lg font-medium leading-relaxed max-w-xl">
+              Not going away overnight? Your dog can spend the day on the farm with us. Tell us which days you need.
+            </p>
+          </div>
+          <div>
+            <Link to="/contact?service=daycare" className={btnSecondary}>
+              Ask About Day Care
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
+          </div>
         </div>
       </section>
 

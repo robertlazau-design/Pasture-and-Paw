@@ -1,4 +1,5 @@
 // Local SEO content shared by the page sections and the structured data in seo.ts.
+import { BOARD_AND_TRAIN, DAY_CARE, EXTRA_DOG, KENNEL, LONG_STAY_DAYS, SUITES, usd } from './pricing';
 
 export const SERVICE_AREAS = ['Enumclaw', 'Buckley', 'Auburn', 'Maple Valley', 'Black Diamond'];
 
@@ -10,6 +11,10 @@ export const TRAINING_FAQS: { question: string; answer: string }[] = [
   {
     question: 'How does dog training get started?',
     answer: 'Send us a message from our contact page. You tell us about your dog, where you struggle, and what you want daily life to look like, and we build a custom training plan around it.',
+  },
+  {
+    question: 'How much is board and train?',
+    answer: `Our one-week board and train program is ${usd(BOARD_AND_TRAIN)}. That includes the training tools, which go home with you.`,
   },
   {
     question: 'Where does the training happen?',
@@ -25,7 +30,7 @@ export const TRAINING_FAQS: { question: string; answer: string }[] = [
   },
   {
     question: 'Do you offer dog boarding?',
-    answer: 'Yes. Farm boarding is available for overnight stays, extended trips, and recurring weekly schedules, with care from the same experienced trainers. See our dog boarding page for details.',
+    answer: 'Yes. Farm boarding is available for overnight stays, extended trips, and recurring weekly schedules, with care from the same experienced trainers. See our dog boarding page for rates and details.',
   },
   {
     question: 'How do I book?',
@@ -39,6 +44,14 @@ export const BOARDING_FAQS: { question: string; answer: string }[] = [
     answer: `On our working family farm in Enumclaw, Washington. Families board with us from ${SERVICE_AREAS.slice(0, -1).join(', ')}, and ${SERVICE_AREAS[SERVICE_AREAS.length - 1]}, and across greater King County.`,
   },
   {
+    question: 'How much does dog boarding cost?',
+    answer: `${KENNEL.name}s are ${usd(KENNEL.price)} a night. ${SUITES.map((s) => `The ${s.name} (${s.size}) is ${usd(s.price)}`).join('. ')}. Each additional dog in a suite is ${usd(EXTRA_DOG)}. Stays of more than ${LONG_STAY_DAYS} days include a bath and blowout.`,
+  },
+  {
+    question: 'Do you offer dog day care?',
+    answer: `Yes. Day care on the farm is ${usd(DAY_CARE)} a day per dog. Choose Dog Day Care on our contact page and tell us which days you need.`,
+  },
+  {
     question: 'What kinds of stays do you offer?',
     answer: 'Overnight stays, extended trips, and recurring weekly schedules.',
   },
@@ -48,7 +61,7 @@ export const BOARDING_FAQS: { question: string; answer: string }[] = [
   },
   {
     question: 'Where do boarding dogs sleep?',
-    answer: 'In spacious, clean indoor runs with natural light, heating, and cooling. No stacked wire crates or concrete warehouse cages.',
+    answer: 'In an Impact kennel or one of our suites, whichever you book. Both are clean and indoors, with natural light, heating, and cooling. The suites run from 8 feet by 4 feet 2 inches up to 8 feet by just under 10 feet.',
   },
   {
     question: 'How much exercise will my dog get?',
